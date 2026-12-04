@@ -9,6 +9,21 @@ All versions of Swipe Scout. The numbers follow this rule:
 
 Every version can be downloaded as an APK under [Releases](https://github.com/hyperflux22/SwipeScout/releases).
 
+## 6.0 – Hyper Search & clean-up helpers
+
+- **Hyper Search:** the search and the photo analysis now use every thread of the processor (reading files with twice as
+  many threads as there are processors, so all cores stay busy). Shows the estimated remaining time. Can be switched off.
+- **Fast second scan:** unchanged files are taken over from the last scan instead of being read again.
+- **Exclude folders:** folders that are never searched.
+- **Large & old:** filter for files over 50 MB unchanged for more than a year.
+- **Empty folders:** shown one by one – swipe right to delete, left to keep; a folder is only deleted if it is still empty.
+- **Months in the overview:** headings like “July 2024”.
+- **Rename several files** with a number (and optionally the date), with preview.
+- **Screenshot cleaner:** screenshots older than 30 days at a glance.
+- **Shrink videos:** saved again in H.265 (HEVC) via the hardware encoder (falls back to H.264); originals go to the trash.
+- **Storage report (PDF):** optional – save wherever you like or share.
+- Faster photo analysis on PC/Mac (JPEGs decoded at reduced size).
+
 ## 5.0 – Data Scout: 2 in 1
 
 - **New: Data Scout.** One tap switches Swipe Scout (photos & videos) to Data Scout – the same app for **all files**:
