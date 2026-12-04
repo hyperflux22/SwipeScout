@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          newest=$(ls versions | sort -V | tail -1)
-          for v in $(ls versions | sort -V); do
+          newest=$(cd versions && ls -d */ | tr -d / | sort -V | tail -1)
+          for v in $(cd versions && ls -d */ | tr -d / | sort -V); do
             heading=$(grep -m1 "^## $v " CHANGELOG.md | sed "s/^## $v – //")
             awk -v h="## $v " 'index($0, h) == 1 {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
             printf '\n---\nDownload below: **SwipeScout.apk** (Android), **SwipeScout.msi** or **SwipeScout.exe** (Windows), **SwipeScout.dmg** (Mac, Apple Silicon). License: see LICENSE.\n' >> notes.md
