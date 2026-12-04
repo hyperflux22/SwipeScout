@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/hyperflux22/SwipeScout/releases/latest/download/SwipeScout.apk">
-    <img src="https://img.shields.io/badge/Download_APK-Version_5.0-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
+    <img src="https://img.shields.io/badge/Download_APK-Version_6.0-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
   </a>
 </p>
 
@@ -31,6 +31,7 @@
 ## Contents
 
 - [Why Swipe Scout?](#why-swipe-scout)
+- [Hyper Search & clean-up helpers](#hyper-search--clean-up-helpers)
 - [Data Scout – all files](#data-scout--all-files)
 - [Screenshots](#screenshots)
 - [Windows & Mac](#windows--mac)
@@ -61,7 +62,45 @@ recognizes photos and videos **by their content** – and lets you sort them as 
 | Filter by source (camera, WhatsApp …) | partly | ✓ |
 | Trash with a freely adjustable time limit | partly | ✓ |
 | Save as ZIP, copy to a folder | ✗ | ✓ |
+| **Hyper Search:** uses every processor thread, with remaining time | ✗ | ✓ |
 | **All files** (documents, archives, installers …) with purpose and size blocks | ✗ | ✓ |
+
+## Hyper Search & clean-up helpers
+
+**New in 6.0** – on the phone and on Windows & Mac:
+
+- ⚡ **Hyper Search** – the search and the photo analysis use **every thread of your processor** (on an 8-core PC: 16 threads
+  for reading files at the same time). Shows the **estimated remaining time**. Can be switched off.
+- 🔁 **Fast second scan** – unchanged files are not read again; only new or changed ones are checked.
+- 🚫 **Exclude folders** – folders you never want searched (e.g. a program or work folder).
+- 📦 **Large & old** – files over 50 MB that have not changed for more than a year, the typical space hogs.
+- 🗂️ **Empty folders** – shown one by one; you decide each time: **swipe right = delete, left = keep**. Nothing is deleted
+  without your decision, and a folder is only deleted if it is still empty.
+- 🗓️ **Months in the overview** – headings like “July 2024” with the number of files.
+- ✏️ **Rename several files** – e.g. `Holiday_2024_001.jpg`, `…_002.jpg` (optionally with the date first), with a preview.
+- 🖼️ **Screenshot cleaner** – all screenshots older than 30 days at a glance.
+- 🎞️ **Shrink videos** – saved again in **H.265 (HEVC)**, much smaller at almost the same quality; the original goes to the trash
+  and can be restored.
+- 📄 **Storage report (PDF)** – optional; save it wherever you like or share it.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/light/20-hyper-search.png"><img src="docs/screenshots/en/dark/20-hyper-search.png" width="250"></picture><br><b>Hyper Search</b><br><sub>All processor threads, remaining time</sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/light/18-empty-folders.png"><img src="docs/screenshots/en/dark/18-empty-folders.png" width="250"></picture><br><b>Empty folders</b><br><sub>Swipe: right delete, left keep</sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/light/19-cleanup.png"><img src="docs/screenshots/en/dark/19-cleanup.png" width="250"></picture><br><b>Clean-up helpers</b><br><sub>Large & old, old screenshots</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/light/04-all.png"><img src="docs/screenshots/en/dark/04-all.png" width="250"></picture><br><b>Months in the overview</b><br><sub>Headings with number of files</sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/light/11-stats.png"><img src="docs/screenshots/en/dark/11-stats.png" width="250"></picture><br><b>Storage report (PDF)</b><br><sub>Save wherever you like or share</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/desktop/en/light/10-empty.png"><img src="docs/screenshots/desktop/en/dark/10-empty.png" width="420"></picture><br><b>Empty folders on the PC</b><br><sub>← keep, → delete</sub></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/desktop/en/light/2-all.png"><img src="docs/screenshots/desktop/en/dark/2-all.png" width="420"></picture><br><b>Overview with months</b><br><sub>Rename, shrink videos via “More”</sub></td>
+  </tr>
+</table>
 
 ## Data Scout – all files
 
@@ -315,6 +354,7 @@ Since Android 11, Android no longer allows any app to access this folder.
 
 | Version | What's new |
 |---|---|
+| **6.0** | **Hyper Search** (all threads, remaining time), fast second scan, exclude folders, empty folders, large & old, months, rename, screenshot cleaner, shrink videos (H.265), PDF report |
 | **5.0** | **Data Scout (2 in 1):** all files with purpose, age and size blocks; switch with one tap |
 | 4.1 | Windows also as `.exe`, Mac `.dmg` in every release, smaller installer |
 | **4.0** | **Windows & Mac version**, arrow keys, zoom and fit-to-window; update check with “Update now” on all platforms |

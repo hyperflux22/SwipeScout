@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/hyperflux22/SwipeScout/releases/latest/download/SwipeScout.apk">
-    <img src="https://img.shields.io/badge/APK_herunterladen-Version_5.0-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="APK herunterladen">
+    <img src="https://img.shields.io/badge/APK_herunterladen-Version_6.0-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="APK herunterladen">
   </a>
 </p>
 
@@ -31,6 +31,7 @@
 ## Inhalt
 
 - [Warum Swipe Scout?](#warum-swipe-scout)
+- [Hyper Search & Aufräum-Hilfen](#hyper-search--aufräum-hilfen)
 - [Data Scout – alle Dateien](#data-scout--alle-dateien)
 - [Bildschirmfotos](#bildschirmfotos)
 - [Windows & Mac](#windows--mac)
@@ -61,7 +62,45 @@ erkennt Bilder und Videos **am Inhalt der Datei** – und du sortierst sie so sc
 | Filter nach Quelle (Kamera, WhatsApp …) | teilweise | ✓ |
 | Papierkorb mit frei einstellbarer Frist | teilweise | ✓ |
 | Als ZIP sichern, in Ordner kopieren | ✗ | ✓ |
+| **Hyper Search:** nutzt jeden Prozessor-Thread, mit Restzeit | ✗ | ✓ |
 | **Alle Dateien** (Dokumente, Archive, Installer …) mit Nutzen und Größen-Blöcken | ✗ | ✓ |
+
+## Hyper Search & Aufräum-Hilfen
+
+**Neu in 6.0** – auf dem Handy und auf Windows & Mac:
+
+- ⚡ **Hyper Search** – Suche und Bild-Analyse nutzen **jeden Thread deines Prozessors** (bei einem PC mit 8 Kernen: 16 Threads,
+  die gleichzeitig Dateien lesen). Zeigt die **geschätzte Restzeit**. Abschaltbar.
+- 🔁 **Schneller zweiter Scan** – unveränderte Dateien werden nicht neu gelesen; nur neue oder geänderte werden geprüft.
+- 🚫 **Ordner ausschließen** – Ordner, die nie durchsucht werden sollen (z.B. ein Programm- oder Arbeitsordner).
+- 📦 **Groß & alt** – Dateien über 50 MB, seit über einem Jahr unverändert – die typischen Platzfresser.
+- 🗂️ **Leere Ordner** – werden einzeln gezeigt, du entscheidest jedes Mal: **nach rechts wischen = löschen, links = behalten**.
+  Nichts wird ohne deine Entscheidung gelöscht, und gelöscht wird nur, wenn der Ordner noch leer ist.
+- 🗓️ **Monate in der Übersicht** – Überschriften wie „Juli 2024“ mit der Anzahl der Dateien.
+- ✏️ **Mehrere Dateien umbenennen** – z.B. `Urlaub_2024_001.jpg`, `…_002.jpg` (wahlweise mit Datum vorn), mit Vorschau.
+- 🖼️ **Bildschirmfotos aufräumen** – alle Bildschirmfotos älter als 30 Tage auf einen Blick.
+- 🎞️ **Videos verkleinern** – neu gespeichert in **H.265 (HEVC)**, viel kleiner bei fast gleicher Qualität; das Original kommt in den
+  Papierkorb und lässt sich wiederherstellen.
+- 📄 **Speicher-Bericht (PDF)** – optional; speichern, wo du willst, oder teilen.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/de/light/20-hyper-search.png"><img src="docs/screenshots/de/dark/20-hyper-search.png" width="250"></picture><br><b>Hyper Search</b><br><sub>Alle Prozessor-Threads, Restzeit</sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/de/light/18-empty-folders.png"><img src="docs/screenshots/de/dark/18-empty-folders.png" width="250"></picture><br><b>Leere Ordner</b><br><sub>Wischen: rechts löschen, links behalten</sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/de/light/19-cleanup.png"><img src="docs/screenshots/de/dark/19-cleanup.png" width="250"></picture><br><b>Aufräum-Hilfen</b><br><sub>Groß & alt, alte Bildschirmfotos</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/de/light/04-all.png"><img src="docs/screenshots/de/dark/04-all.png" width="250"></picture><br><b>Monate in der Übersicht</b><br><sub>Überschriften mit Anzahl</sub></td>
+    <td align="center" width="33%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/de/light/11-stats.png"><img src="docs/screenshots/de/dark/11-stats.png" width="250"></picture><br><b>Speicher-Bericht (PDF)</b><br><sub>Speichern, wo du willst, oder teilen</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/desktop/de/light/10-empty.png"><img src="docs/screenshots/desktop/de/dark/10-empty.png" width="420"></picture><br><b>Leere Ordner am PC</b><br><sub>← behalten, → löschen</sub></td>
+    <td align="center" width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/desktop/de/light/2-all.png"><img src="docs/screenshots/desktop/de/dark/2-all.png" width="420"></picture><br><b>Übersicht mit Monaten</b><br><sub>Umbenennen, Videos verkleinern über „Mehr“</sub></td>
+  </tr>
+</table>
 
 ## Data Scout – alle Dateien
 
@@ -316,6 +355,7 @@ Seit Android 11 erlaubt Android keiner App mehr den Zugriff auf diesen Ordner.
 
 | Version | Was neu ist |
 |---|---|
+| **6.0** | **Hyper Search** (alle Threads, Restzeit), schneller zweiter Scan, Ordner ausschließen, leere Ordner, groß & alt, Monate, Umbenennen, Bildschirmfotos aufräumen, Videos verkleinern (H.265), PDF-Bericht |
 | **5.0** | **Data Scout (2 in 1):** alle Dateien mit Nutzen, Alter und Größen-Blöcken; Umschalten mit einer Taste |
 | 4.1 | Windows auch als `.exe`, Mac-`.dmg` in jedem Release, kleinerer Installer |
 | **4.0** | **Windows- & Mac-Version**, Pfeiltasten, Zoom und Ans-Fenster-anpassen; Update-Prüfung mit „Jetzt aktualisieren“ überall |
