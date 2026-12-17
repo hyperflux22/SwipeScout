@@ -132,7 +132,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "v$V" ../dist/SwipeScout-Installer.exe ../dist/SwipeScout.msi --clobber
-          mkdir -p "versions/$V" && cp ../dist/SwipeScout-Installer.exe ../dist/SwipeScout.msi "versions/$V/"
+          mkdir -p "versions/$V"
+          # GitHub nimmt im Repository nur Dateien bis 100 MB an – größere liegen nur im Release
+          for f in ../dist/SwipeScout-Installer.exe ../dist/SwipeScout.msi; do
+            if [ "$(stat -c %s "$f")" -lt 99000000 ]; then cp "$f" "versions/$V/"; else echo "$(basename "$f") > 99 MB: only in the release"; fi
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "versions/$V"
