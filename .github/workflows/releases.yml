@@ -1,8 +1,9 @@
 name: Publish releases
 
 # Every folder in versions/ (e.g. versions/3.0/SwipeScout.apk) becomes a release "v3.0".
-# The release text is taken from that version's section in CHANGELOG.md.
-# Runs automatically when a new version folder is pushed to main.
+# The release text is taken from that version's section in CHANGELOG.md; the download line
+# below it names only the files that this release really has.
+# Runs automatically when a new version folder is pushed to main, and after Build Windows / Build Mac.
 on:
   push:
     branches: [main]
@@ -11,6 +12,11 @@ on:
 
 permissions:
   contents: write
+
+# One run at a time (Build Windows and Build Mac can start it at the same moment)
+concurrency:
+  group: releases
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -25,14 +31,27 @@ jobs:
           for v in $(cd versions && ls -d */ | tr -d / | sort -V); do
             heading=$(grep -m1 "^## $v " CHANGELOG.md | sed "s/^## $v – //")
             awk -v h="## $v " 'index($0, h) == 1 {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-            printf '\n---\nDownload below: **SwipeScout.apk** (Android), **SwipeScout-Installer.exe** (Windows; or **SwipeScout.msi**), **SwipeScout.dmg** (Mac, Apple Silicon). License: see LICENSE.\n' >> notes.md
             title="Swipe Scout $v – ${heading:-Version $v}"
             latest=false; [ "$v" = "$newest" ] && latest=true
             if gh release view "v$v" > /dev/null 2>&1; then
-              gh release edit "v$v" --title "$title" --notes-file notes.md --latest=$latest
-              gh release upload "v$v" versions/$v/* --clobber
+              # Upload only new or changed files (same name and size = already attached)
+              attached=$(gh release view "v$v" --json assets --jq '.assets[] | "\(.name) \(.size)"')
+              for f in versions/$v/*; do
+                grep -qxF "$(basename "$f") $(stat -c %s "$f")" <<< "$attached" || gh release upload "v$v" "$f" --clobber
+              done
             else
               gh release create "v$v" versions/$v/* --title "$title" --notes-file notes.md --target "$GITHUB_SHA" --latest=$latest
             fi
-            echo "v$v ok (latest=$latest)"
+            # Download line: only the files this release really has
+            names=$(gh release view "v$v" --json assets --jq '.assets[].name')
+            pick() { for n in "$@"; do grep -qxF "$n" <<< "$names" && printf '**%s**\n' "$n"; done | paste -sd '|' | sed 's/|/ or /g'; }
+            line=""
+            add() { [ -n "$1" ] && line="${line:+$line, }$1 ($2)"; return 0; }
+            add "$(pick SwipeScout.apk)" "Android"
+            add "$(pick SwipeScout-Installer.exe SwipeScout.exe SwipeScout.msi)" "Windows"
+            add "$(pick SwipeScout.dmg)" "Mac, Apple Silicon"
+            printf '\n---\nDownload below: %s. License: see LICENSE. Auf Deutsch: [CHANGELOG.de.md](%s/%s/blob/main/CHANGELOG.de.md)\n' \
+              "$line" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" >> notes.md
+            gh release edit "v$v" --title "$title" --notes-file notes.md --latest=$latest
+            echo "v$v ok (latest=$latest): $line"
           done
