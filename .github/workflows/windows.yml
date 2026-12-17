@@ -26,6 +26,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 40
     env:
       V: ${{ inputs.version }}
     steps:
@@ -77,10 +78,12 @@ jobs:
           $dir = "$env:LOCALAPPDATA\Programs\Swipe Scout"
           function Wait-App([int]$sec) { for ($i = 0; $i -lt $sec; $i++) { if (Get-Process SwipeScout -ErrorAction SilentlyContinue) { return $true }; Start-Sleep 1 }; return $false }
           function Stop-App { Get-Process SwipeScout -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3 }
+          # Start-Process -Wait würde auch auf die geöffnete App warten – deshalb nur auf den Installer selbst warten
+          function Run-Setup([string[]]$a) { $p = Start-Process $inst -ArgumentList $a -PassThru; if (-not $p.WaitForExit(300000)) { throw "installer did not finish" }; return $p.ExitCode }
           function Wait-Gone([string]$path) { for ($i = 0; $i -lt 60; $i++) { if (-not (Test-Path $path)) { return $true }; Start-Sleep 1 }; return $false }
 
           # 1. Install (silently, like the update function) -> app must start by itself and keep running
-          Start-Process $inst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=inst1.log' -Wait
+          Run-Setup @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=inst1.log') | Out-Null
           if (-not (Test-Path "$dir\SwipeScout.exe")) { Get-Content inst1.log; throw "not installed" }
           if (-not (Wait-App 60)) { Get-Content inst1.log | Select-Object -Last 20; throw "app did not start after install" }
           Start-Sleep 15
@@ -90,28 +93,28 @@ jobs:
           Stop-App
 
           # 2. Same version again -> nothing installed, only the app opens
-          $t = Measure-Command { Start-Process $inst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=inst2.log' -Wait }
+          $t = Measure-Command { Run-Setup @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=inst2.log') | Out-Null }
           if (-not (Wait-App 60)) { Get-Content inst2.log; throw "app did not open although already installed" }
           if (-not (Select-String -Path inst2.log -Pattern 'schon installiert' -Quiet)) { Get-Content inst2.log; throw "installer did not detect the installed version" }
           "OK 2: already installed -> app opened, installer finished after $([int]$t.TotalSeconds) s"
           Stop-App
 
           # 3. Uninstall
-          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
           if (-not (Wait-Gone "$dir\SwipeScout.exe")) { throw "uninstall failed" }
           "OK 3: uninstalled"
 
           # 4. Old MSI installation -> installer removes it, installs and starts the app
-          Start-Process msiexec -ArgumentList '/i', "`"$((Resolve-Path dist/SwipeScout.msi).Path)`"", '/qn', '/l*v', 'msi.log' -Wait
+          (Start-Process msiexec -ArgumentList '/i', "`"$((Resolve-Path dist/SwipeScout.msi).Path)`"", '/qn', '/l*v', 'msi.log' -PassThru).WaitForExit()
           $msiExe = Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA -Recurse -Depth 3 -Filter "Swipe Scout.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $msiExe) { Get-Content msi.log | Select-Object -Last 30; throw "MSI did not install" }
           "MSI installed at $($msiExe.FullName)"
-          Start-Process $inst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=inst3.log' -Wait
+          Run-Setup @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=inst3.log') | Out-Null
           if (-not (Wait-App 60)) { Get-Content inst3.log | Select-Object -Last 30; throw "app did not start after replacing the MSI installation" }
           Stop-App
           if (-not (Wait-Gone $msiExe.FullName)) { Get-Content inst3.log | Select-Object -Last 30; throw "MSI installation was not removed" }
           "OK 4: MSI installation replaced"
-          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
           Wait-Gone "$dir\SwipeScout.exe" | Out-Null
           Get-ChildItem dist | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
