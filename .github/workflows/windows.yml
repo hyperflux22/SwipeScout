@@ -1,0 +1,138 @@
+name: Build Windows
+
+# Packages the Windows app from prebuilt app files (compiled jars, no source code) on a temporary branch:
+# SwipeScout-Installer.exe (Inno Setup) and SwipeScout.msi. Then it tests on the Windows runner:
+# install, automatic start, "already installed -> just open the app", replacing an old MSI installation
+# and uninstalling. With publish=true the files are attached to release v<version>, added to
+# versions/<version>/ and the temporary branch is deleted.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 6.1"
+        required: true
+      payload:
+        description: "Temporary branch with the app files"
+        required: true
+        default: win-payload
+      publish:
+        description: "Attach to the release and add to versions/<version> (off = only build and test)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      V: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: public
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.payload }}
+          path: payload
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build app (jpackage)
+        shell: pwsh
+        run: |
+          jpackage --type app-image --dest out --input payload/jars --main-jar desktop.jar --main-class app.swipescout.desktop.MainKt `
+            --name "Swipe Scout" --app-version "$env:V.0" --vendor "Swipe Scout" --description "Swipe Scout" --copyright "(c) 2026 hyperflux22" `
+            --icon payload/icon.ico `
+            --add-modules java.desktop,java.instrument,java.management,java.prefs,java.xml,jdk.unsupported,jdk.crypto.ec,jdk.localedata,jdk.charsets `
+            --jlink-options "--strip-debug --no-header-files --no-man-pages --strip-native-commands" `
+            --java-options "-Xmx2g" --java-options "-Dcompose.application.configure.swing.globals=true" `
+            --java-options '-Dskiko.library.path=$APPDIR' --java-options "-Djpackage.app-version=$env:V.0"
+          if ($LASTEXITCODE -ne 0) { throw "jpackage app-image failed" }
+          Get-ChildItem "out/Swipe Scout", "out/Swipe Scout/app" | Select-Object -First 12 | Format-Table Name, Length
+      - name: Build MSI (jpackage + WiX 3)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            Invoke-WebRequest https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix311-binaries.zip -OutFile wix.zip
+            Expand-Archive wix.zip -DestinationPath wix
+            $env:PATH = "$PWD\wix;$env:PATH"
+          }
+          jpackage --type msi --app-image "out/Swipe Scout" --dest msi --name "Swipe Scout" --app-version "$env:V.0" `
+            --vendor "Swipe Scout" --description "Swipe Scout" --copyright "(c) 2026 hyperflux22" `
+            --win-per-user-install --win-menu --win-menu-group "Swipe Scout" --win-shortcut `
+            --win-upgrade-uuid c1a7f3e2-8b4d-4f6a-9e2c-5d3b1a7e9f40
+          if ($LASTEXITCODE -ne 0) { throw "jpackage msi failed" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Move-Item (Get-ChildItem msi/*.msi)[0].FullName dist/SwipeScout.msi
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: ./payload/installer/build-installer.ps1 -AppDir "out/Swipe Scout" -Version $env:V -Edition standard -Icon payload/icon.ico -OutDir dist
+      - name: Test install, automatic start, reopen, MSI replacement, uninstall
+        shell: pwsh
+        run: |
+          $inst = (Resolve-Path dist/SwipeScout-Installer.exe).Path
+          $dir = "$env:LOCALAPPDATA\Programs\Swipe Scout"
+          function Wait-App([int]$sec) { for ($i = 0; $i -lt $sec; $i++) { if (Get-Process SwipeScout -ErrorAction SilentlyContinue) { return $true }; Start-Sleep 1 }; return $false }
+          function Stop-App { Get-Process SwipeScout -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3 }
+          function Wait-Gone([string]$path) { for ($i = 0; $i -lt 60; $i++) { if (-not (Test-Path $path)) { return $true }; Start-Sleep 1 }; return $false }
+
+          # 1. Install (silently, like the update function) -> app must start by itself and keep running
+          Start-Process $inst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=inst1.log' -Wait
+          if (-not (Test-Path "$dir\SwipeScout.exe")) { Get-Content inst1.log; throw "not installed" }
+          if (-not (Wait-App 60)) { Get-Content inst1.log | Select-Object -Last 20; throw "app did not start after install" }
+          Start-Sleep 15
+          if (-not (Get-Process SwipeScout -ErrorAction SilentlyContinue)) { throw "app started but closed again" }
+          "OK 1: installed to $dir, app started and keeps running"
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Swipe Scout*" | Format-Table Name
+          Stop-App
+
+          # 2. Same version again -> nothing installed, only the app opens
+          $t = Measure-Command { Start-Process $inst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=inst2.log' -Wait }
+          if (-not (Wait-App 60)) { Get-Content inst2.log; throw "app did not open although already installed" }
+          if (-not (Select-String -Path inst2.log -Pattern 'schon installiert' -Quiet)) { Get-Content inst2.log; throw "installer did not detect the installed version" }
+          "OK 2: already installed -> app opened, installer finished after $([int]$t.TotalSeconds) s"
+          Stop-App
+
+          # 3. Uninstall
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          if (-not (Wait-Gone "$dir\SwipeScout.exe")) { throw "uninstall failed" }
+          "OK 3: uninstalled"
+
+          # 4. Old MSI installation -> installer removes it, installs and starts the app
+          Start-Process msiexec -ArgumentList '/i', "`"$((Resolve-Path dist/SwipeScout.msi).Path)`"", '/qn', '/l*v', 'msi.log' -Wait
+          $msiExe = Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA -Recurse -Depth 3 -Filter "Swipe Scout.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $msiExe) { Get-Content msi.log | Select-Object -Last 30; throw "MSI did not install" }
+          "MSI installed at $($msiExe.FullName)"
+          Start-Process $inst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=inst3.log' -Wait
+          if (-not (Wait-App 60)) { Get-Content inst3.log | Select-Object -Last 30; throw "app did not start after replacing the MSI installation" }
+          Stop-App
+          if (-not (Wait-Gone $msiExe.FullName)) { Get-Content inst3.log | Select-Object -Last 30; throw "MSI installation was not removed" }
+          "OK 4: MSI installation replaced"
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          Wait-Gone "$dir\SwipeScout.exe" | Out-Null
+          Get-ChildItem dist | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SwipeScout-windows
+          path: |
+            dist/*
+            *.log
+      - name: Attach to release, add to versions folder, delete temporary branch
+        if: inputs.publish
+        working-directory: public
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "v$V" ../dist/SwipeScout-Installer.exe ../dist/SwipeScout.msi --clobber
+          mkdir -p "versions/$V" && cp ../dist/SwipeScout-Installer.exe ../dist/SwipeScout.msi "versions/$V/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "versions/$V"
+          git commit -m "Windows app for version $V"
+          for i in 1 2 3 4; do git pull --rebase -q origin main && git push && break; sleep $((i * 5)); done
+          git push origin --delete "${{ inputs.payload }}" || true
