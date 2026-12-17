@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/hyperflux22/SwipeScout/releases/latest/download/SwipeScout.apk">
-    <img src="https://img.shields.io/badge/APK_herunterladen-Version_6.0-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="APK herunterladen">
+    <img src="https://img.shields.io/badge/APK_herunterladen-Version_6.1-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="APK herunterladen">
   </a>
 </p>
 
@@ -202,7 +202,8 @@ Swipe Scout läuft auch auf **Windows** und **Mac** – mit allen Funktionen der
 
 ### Am Computer installieren
 
-- **Windows:** **`SwipeScout.msi`** (oder **`SwipeScout.exe`**) unter [Releases](https://github.com/hyperflux22/SwipeScout/releases/latest) herunterladen und öffnen. Zeigt Windows „Der Computer wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen** (der Installer hat kein kostenpflichtiges Zertifikat).
+- **Windows:** **`SwipeScout-Installer.exe`** unter [Releases](https://github.com/hyperflux22/SwipeScout/releases/latest) herunterladen und öffnen. Er installiert Swipe Scout für dein Benutzerkonto (ohne Administratorrechte) und **öffnet die App danach automatisch**. Ist diese Version schon installiert, öffnet der Installer einfach die App. Jeder Installer installiert immer genau seine Version – so lassen sich auch ältere Versionen installieren. Alternative: **`SwipeScout.msi`**. Zeigt Windows „Der Computer wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen** (der Installer hat kein kostenpflichtiges Zertifikat).
+- **Virenscanner (z.B. Avira):** Weil die App kein kostenpflichtiges Zertifikat hat, sind manche Virenscanner bei neuen Versionen vorsichtig. Wird der Installer in die Quarantäne verschoben: dort wiederherstellen (oder eine Ausnahme hinzufügen) und erneut öffnen. Du kannst ihn dem Hersteller des Virenscanners auch als Fehlalarm melden.
 - **Mac (Apple Silicon, M1 oder neuer):** **`SwipeScout.dmg`** herunterladen, öffnen und **Swipe Scout** in **Programme** ziehen. Beim ersten Start: **Rechtsklick auf die App → Öffnen → Öffnen** (oder Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“).
 
 ### Updates
@@ -355,6 +356,7 @@ Seit Android 11 erlaubt Android keiner App mehr den Zugriff auf diesen Ordner.
 
 | Version | Was neu ist |
 |---|---|
+| 6.1 | Windows-Installer `SwipeScout-Installer.exe`: öffnet die App automatisch, öffnet sie, wenn sie schon installiert ist, installiert genau seine Version; weniger Fehlalarme von Virenscannern |
 | **6.0** | **Hyper Search** (alle Threads, Restzeit), schneller zweiter Scan, Ordner ausschließen, leere Ordner, groß & alt, Monate, Umbenennen, Bildschirmfotos aufräumen, Videos verkleinern (H.265), PDF-Bericht |
 | **5.0** | **Data Scout (2 in 1):** alle Dateien mit Nutzen, Alter und Größen-Blöcken; Umschalten mit einer Taste |
 | 4.1 | Windows auch als `.exe`, Mac-`.dmg` in jedem Release, kleinerer Installer |
