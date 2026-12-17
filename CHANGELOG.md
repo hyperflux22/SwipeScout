@@ -9,6 +9,18 @@ All versions of Swipe Scout. The numbers follow this rule:
 
 Every version can be downloaded as an APK under [Releases](https://github.com/hyperflux22/SwipeScout/releases).
 
+## 6.1 – Windows installer
+
+- **New Windows installer `SwipeScout-Installer.exe`** (replaces `SwipeScout.exe`):
+  - opens Swipe Scout **automatically** as soon as the installation is finished – and says so in the installer;
+  - if this version is already installed, it simply **opens the app**;
+  - always installs **exactly its own version** (also an older one) and never looks for updates;
+  - installs without administrator rights, in your language; an older MSI installation is replaced, so the app exists only once.
+- The program file is now called `SwipeScout.exe`.
+- In-app update on Windows uses the new installer: silent installation, the new version opens by itself (no script any more).
+- Fewer false alarms from antivirus programs such as Avira: widely used installer technology (Inno Setup) with complete version information.
+- `SwipeScout.msi` stays available as an alternative.
+
 ## 6.0 – Hyper Search & clean-up helpers
 
 - **Hyper Search:** the search and the photo analysis now use every thread of the processor (reading files with twice as

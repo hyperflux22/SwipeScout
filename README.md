@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/hyperflux22/SwipeScout/releases/latest/download/SwipeScout.apk">
-    <img src="https://img.shields.io/badge/Download_APK-Version_6.0-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
+    <img src="https://img.shields.io/badge/Download_APK-Version_6.1-6C7CFF?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
   </a>
 </p>
 
@@ -202,7 +202,8 @@ Swipe Scout also runs on **Windows** and **Mac** – with all features of the ph
 
 ### Install on a computer
 
-- **Windows:** download **`SwipeScout.msi`** (or **`SwipeScout.exe`**) from [Releases](https://github.com/hyperflux22/SwipeScout/releases/latest) and open it. Windows may show “Windows protected your PC” – click **More info → Run anyway** (the installer is not signed with a paid certificate).
+- **Windows:** download **`SwipeScout-Installer.exe`** from [Releases](https://github.com/hyperflux22/SwipeScout/releases/latest) and open it. It installs Swipe Scout for your user (no administrator rights) and **opens the app automatically** when it is done. If this version is already installed, the installer simply opens the app. Each installer always installs exactly its own version – so older versions can be installed too. Alternative: **`SwipeScout.msi`**. Windows may show “Windows protected your PC” – click **More info → Run anyway** (the installer is not signed with a paid certificate).
+- **Antivirus (e.g. Avira):** because the app is not signed with a paid certificate, some virus scanners are cautious with new versions. If the installer is moved to quarantine, restore it there (or add an exception) and open it again. You can also report it to the antivirus vendor as a false positive.
 - **Mac (Apple Silicon, M1 or newer):** download **`SwipeScout.dmg`**, open it and drag **Swipe Scout** into **Applications**. On first start: **right-click the app → Open → Open** (or System Settings → Privacy & Security → “Open anyway”).
 
 ### Updates
@@ -354,6 +355,7 @@ Since Android 11, Android no longer allows any app to access this folder.
 
 | Version | What's new |
 |---|---|
+| 6.1 | Windows installer `SwipeScout-Installer.exe`: opens the app automatically, opens it if already installed, installs exactly its own version; fewer antivirus false alarms |
 | **6.0** | **Hyper Search** (all threads, remaining time), fast second scan, exclude folders, empty folders, large & old, months, rename, screenshot cleaner, shrink videos (H.265), PDF report |
 | **5.0** | **Data Scout (2 in 1):** all files with purpose, age and size blocks; switch with one tap |
 | 4.1 | Windows also as `.exe`, Mac `.dmg` in every release, smaller installer |
